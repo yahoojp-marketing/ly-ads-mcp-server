@@ -35,25 +35,11 @@ from ..client import (
     ApiException,
     ReportDefinition,
     ReportDefinitionServiceApi,
-    ReportDefinitionServiceAttributionModel,
-    ReportDefinitionServiceConversionPathFilter,
-    ReportDefinitionServiceConversionPathFilterOperator,
-    ReportDefinitionServiceConversionPathFilterType,
-    ReportDefinitionServiceConversionPathReportCondition,
-    ReportDefinitionServiceCrossCampaignBuying,
-    ReportDefinitionServiceCrossCampaignBuyingType,
-    ReportDefinitionServiceCrossCampaignGoal,
-    ReportDefinitionServiceCrossCampaignId,
-    ReportDefinitionServiceCrossCampaignReachesReportCondition,
-    ReportDefinitionServiceCrossCampaignType,
     ReportDefinitionServiceDateRange,
     ReportDefinitionServiceDownloadSelector,
     ReportDefinitionServiceFilter,
     ReportDefinitionServiceFilterOperator,
     ReportDefinitionServiceFrequencyRange,
-    ReportDefinitionServiceIncludeVideoInteractionFlg,
-    ReportDefinitionServiceIncludeViewInteractionFlg,
-    ReportDefinitionServiceModelComparisonReportCondition,
     ReportDefinitionServiceOperation,
     ReportDefinitionServiceReachReportCondition,
     ReportDefinitionServiceReportCompressType,
@@ -119,107 +105,6 @@ class DisplayReportSortField(StrictRequestModel):
     )
 
 
-class DisplayReportConversionPathFilter(StrictRequestModel):
-    conversion_path_filter_type: ReportDefinitionServiceConversionPathFilterType | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Field used by this Display Ads conversion-path report filter.",
-    )
-    conversion_path_filter_operator: ReportDefinitionServiceConversionPathFilterOperator | SkipJsonSchema[None] = (
-        Field(
-            default=None,
-            description="Comparison operator used by this Display Ads conversion-path report filter.",
-        )
-    )
-    values: list[str] | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Values for this Display Ads conversion-path report filter; multiple values are OR conditions.",
-    )
-
-
-class DisplayReportConversionPathCondition(StrictRequestModel):
-    lookback_window: Annotated[int, Field(ge=0, le=90)] | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required lookback period from 0 through 90 days for a Display Ads conversion-path report.",
-    )
-    include_view_interaction: ReportDefinitionServiceIncludeViewInteractionFlg | SkipJsonSchema[None] = Field(
-        default=None,
-        description=(
-            "Required for a Display Ads conversion-path report. Specify whether to include view-through "
-            "interactions."
-        ),
-    )
-    conversion_path_filters: list[DisplayReportConversionPathFilter] | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Conversion-path filters combined with AND for a Display Ads conversion-path report.",
-    )
-
-
-class DisplayReportCrossCampaignId(StrictRequestModel):
-    campaign_id: int | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Campaign ID included in a Display Ads cross-campaign reach comparison.",
-    )
-
-
-class DisplayReportCrossCampaignGoal(StrictRequestModel):
-    campaign_goal: str | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Campaign goal included in a Display Ads cross-campaign reach comparison.",
-    )
-
-
-class DisplayReportCrossCampaignBuying(StrictRequestModel):
-    campaign_buying_type: ReportDefinitionServiceCrossCampaignBuyingType | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Campaign buying type included in a Display Ads cross-campaign reach comparison.",
-    )
-
-
-class DisplayReportCrossCampaignReachesCondition(StrictRequestModel):
-    cross_campaign_type: ReportDefinitionServiceCrossCampaignType | SkipJsonSchema[None] = Field(
-        default=None,
-        description=(
-            "Required comparison dimension for a Display Ads cross-campaign reach report. Select exactly one: "
-            "CAMPAIGN_ID requires only crossCampaignIds; CAMPAIGN_GOAL requires only crossCampaignGoals; "
-            "CAMPAIGN_BUYING_TYPE requires only crossCampaignBuyingTypes. To compare individual campaigns, including "
-            "multiple campaigns whose buying type is AUCTION, use CAMPAIGN_ID with crossCampaignIds and omit "
-            "crossCampaignBuyingTypes. Use CAMPAIGN_BUYING_TYPE only to compare the AUCTION and GUARANTEED "
-            "buying-type categories themselves."
-        ),
-    )
-    cross_campaign_ids: (
-        Annotated[list[DisplayReportCrossCampaignId], Field(min_length=2, max_length=3)] | SkipJsonSchema[None]
-    ) = Field(
-        default=None,
-        description=(
-            "Required only when crossCampaignType is CAMPAIGN_ID. Provide 2 to 3 campaign IDs. Omit "
-            "crossCampaignGoals and crossCampaignBuyingTypes, even when the campaigns were selected using a "
-            "campaign goal or buying-type filter."
-        ),
-    )
-    cross_campaign_goals: (
-        Annotated[list[DisplayReportCrossCampaignGoal], Field(min_length=2, max_length=3)] | SkipJsonSchema[None]
-    ) = Field(
-        default=None,
-        description=(
-            "Required only when crossCampaignType is CAMPAIGN_GOAL. Provide at least 2 and at most 3 distinct "
-            "campaign goals. If more than 3 goals are available, select any 3; never pass more than 3. Omit "
-            "crossCampaignIds and crossCampaignBuyingTypes."
-        ),
-    )
-    cross_campaign_buying_types: (
-        Annotated[list[DisplayReportCrossCampaignBuying], Field(min_length=2, max_length=3)] | SkipJsonSchema[None]
-    ) = Field(
-        default=None,
-        description=(
-            "Required only when crossCampaignType is CAMPAIGN_BUYING_TYPE. Use this field only to compare the "
-            "AUCTION and GUARANTEED buying-type categories themselves. To compare individual campaigns, including "
-            "multiple AUCTION campaigns, use crossCampaignType CAMPAIGN_ID with crossCampaignIds instead. Omit this "
-            "field when crossCampaignType is CAMPAIGN_ID or CAMPAIGN_GOAL."
-        ),
-    )
-
-
 class DisplayReportReachCondition(StrictRequestModel):
     frequency_range: ReportDefinitionServiceFrequencyRange | SkipJsonSchema[None] = Field(
         default=None,
@@ -231,49 +116,12 @@ class DisplayReportReachCondition(StrictRequestModel):
     )
 
 
-class DisplayReportModelComparisonCondition(StrictRequestModel):
-    lookback_window: Annotated[int, Field(ge=0, le=90)] | SkipJsonSchema[None] = Field(
-        default=None,
-        description=(
-            "Required lookback period from 0 through 90 days for a Display Ads attribution-model comparison report."
-        ),
-    )
-    include_view_interaction: ReportDefinitionServiceIncludeViewInteractionFlg | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required. Specify whether to include view-through interactions in the model comparison.",
-    )
-    include_video_interaction: ReportDefinitionServiceIncludeVideoInteractionFlg | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required. Specify whether to include video interactions in the model comparison.",
-    )
-    base_model: ReportDefinitionServiceAttributionModel | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required base attribution model in a Display Ads attribution-model comparison report.",
-    )
-    comparative_model: ReportDefinitionServiceAttributionModel | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required attribution model compared with baseModel.",
-    )
-
-
 class DisplayReportTypeCondition(StrictRequestModel):
     report_type: ReportDefinitionServiceReportType | SkipJsonSchema[None] = Field(
         default=None,
         description=(
             "Type of special Display Ads report. Required when reportTypeCondition is provided. Use "
-            "CONVERSION_PATH, CROSS_CAMPAIGN_REACHES, REACH, or MODEL_COMPARISON and provide its matching nested "
-            "condition. Do not specify this field or reportTypeCondition for an ordinary report."
-        ),
-    )
-    conversion_path_report_condition: DisplayReportConversionPathCondition | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required when reportType is CONVERSION_PATH. Omit for every other report type.",
-    )
-    cross_campaign_reaches_report_condition: DisplayReportCrossCampaignReachesCondition | SkipJsonSchema[None] = Field(
-        default=None,
-        description=(
-            "Required when reportType is CROSS_CAMPAIGN_REACHES. Set exactly one comparison mode and its "
-            "corresponding list. Omit this condition for every other report type."
+            "REACH with reachReportCondition. Omit reportTypeCondition for ordinary reports."
         ),
     )
     reach_report_condition: DisplayReportReachCondition | SkipJsonSchema[None] = Field(
@@ -283,10 +131,6 @@ class DisplayReportTypeCondition(StrictRequestModel):
             "CAMPAIGN_NAME in fields in addition to the requested metric. Omit this condition for every other "
             "report type."
         ),
-    )
-    model_comparison_report_condition: DisplayReportModelComparisonCondition | SkipJsonSchema[None] = Field(
-        default=None,
-        description="Required when reportType is MODEL_COMPARISON. Omit for every other report type.",
     )
 
 
@@ -333,15 +177,8 @@ class ReadDisplayReportRequest(StrictRequestModel):
     report_type_condition: DisplayReportTypeCondition | SkipJsonSchema[None] = Field(
         default=None,
         description=(
-            "Report-type-specific conditions for special Display Ads reports. Omit reportTypeCondition entirely "
-            "for ordinary reports. For a special report, provide reportType and exactly one matching nested "
-            "condition: CONVERSION_PATH with conversionPathReportCondition; CROSS_CAMPAIGN_REACHES with "
-            "crossCampaignReachesReportCondition; REACH with reachReportCondition; or MODEL_COMPARISON with "
-            "modelComparisonReportCondition. Place report-specific fields inside the matching nested condition, "
-            "not directly under reportTypeCondition, and omit all non-matching nested conditions. For a request to "
-            "compare multiple campaigns that share one buying type, such as auction campaigns, first retrieve 2 to "
-            "3 matching campaign IDs and use crossCampaignType CAMPAIGN_ID with crossCampaignIds; do not use "
-            "CAMPAIGN_BUYING_TYPE."
+            "Conditions for a Display Ads reach report. Set reportType to REACH and provide reachReportCondition. "
+            "Omit reportTypeCondition for ordinary reports."
         ),
     )
 
@@ -670,79 +507,15 @@ def _build_report_type_condition(
     if condition is None:
         return None
 
-    conversion_path_condition = None
-    if condition.conversion_path_report_condition is not None:
-        source = condition.conversion_path_report_condition
-        conversion_path_filters = None
-        if source.conversion_path_filters is not None:
-            conversion_path_filters = [
-                ReportDefinitionServiceConversionPathFilter(
-                    conversion_path_filter_type=item.conversion_path_filter_type,
-                    conversion_path_filter_operator=item.conversion_path_filter_operator,
-                    values=item.values,
-                )
-                for item in source.conversion_path_filters
-            ]
-        conversion_path_condition = ReportDefinitionServiceConversionPathReportCondition(
-            lookback_window=source.lookback_window,
-            include_view_interaction=source.include_view_interaction,
-            conversion_path_filters=conversion_path_filters,
-        )
-
-    cross_campaign_condition = None
-    if condition.cross_campaign_reaches_report_condition is not None:
-        source = condition.cross_campaign_reaches_report_condition
-        cross_campaign_condition = ReportDefinitionServiceCrossCampaignReachesReportCondition(
-            cross_campaign_type=source.cross_campaign_type,
-            cross_campaign_ids=(
-                None
-                if source.cross_campaign_ids is None
-                else [
-                    ReportDefinitionServiceCrossCampaignId(campaign_id=item.campaign_id)
-                    for item in source.cross_campaign_ids
-                ]
-            ),
-            cross_campaign_goals=(
-                None
-                if source.cross_campaign_goals is None
-                else [
-                    ReportDefinitionServiceCrossCampaignGoal(campaign_goal=item.campaign_goal)
-                    for item in source.cross_campaign_goals
-                ]
-            ),
-            cross_campaign_buying_types=(
-                None
-                if source.cross_campaign_buying_types is None
-                else [
-                    ReportDefinitionServiceCrossCampaignBuying(campaign_buying_type=item.campaign_buying_type)
-                    for item in source.cross_campaign_buying_types
-                ]
-            ),
-        )
-
     reach_condition = None
     if condition.reach_report_condition is not None:
         reach_condition = ReportDefinitionServiceReachReportCondition(
             frequency_range=condition.reach_report_condition.frequency_range,
         )
 
-    model_comparison_condition = None
-    if condition.model_comparison_report_condition is not None:
-        source = condition.model_comparison_report_condition
-        model_comparison_condition = ReportDefinitionServiceModelComparisonReportCondition(
-            lookback_window=source.lookback_window,
-            include_view_interaction=source.include_view_interaction,
-            include_video_interaction=source.include_video_interaction,
-            base_model=source.base_model,
-            comparative_model=source.comparative_model,
-        )
-
     return ReportDefinitionServiceReportTypeCondition(
         report_type=condition.report_type,
-        conversion_path_report_condition=conversion_path_condition,
-        cross_campaign_reaches_report_condition=cross_campaign_condition,
         reach_report_condition=reach_condition,
-        model_comparison_report_condition=model_comparison_condition,
     )
 
 

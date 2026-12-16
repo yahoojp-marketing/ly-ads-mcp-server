@@ -56,39 +56,6 @@ from ads_display_client.models.campaign_service_updated_date_range import Campai
 from ads_display_client.models.campaign_service_user_status import CampaignServiceUserStatus
 from ads_display_client.models.label_service_selector import LabelServiceSelector
 from ads_display_client.models.report_definition import ReportDefinition
-from ads_display_client.models.report_definition_service_attribution_model import (
-    ReportDefinitionServiceAttributionModel,
-)
-from ads_display_client.models.report_definition_service_conversion_path_filter import (
-    ReportDefinitionServiceConversionPathFilter,
-)
-from ads_display_client.models.report_definition_service_conversion_path_filter_operator import (
-    ReportDefinitionServiceConversionPathFilterOperator,
-)
-from ads_display_client.models.report_definition_service_conversion_path_filter_type import (
-    ReportDefinitionServiceConversionPathFilterType,
-)
-from ads_display_client.models.report_definition_service_conversion_path_report_condition import (
-    ReportDefinitionServiceConversionPathReportCondition,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_buying import (
-    ReportDefinitionServiceCrossCampaignBuying,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_buying_type import (
-    ReportDefinitionServiceCrossCampaignBuyingType,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_goal import (
-    ReportDefinitionServiceCrossCampaignGoal,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_id import (
-    ReportDefinitionServiceCrossCampaignId,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_reaches_report_condition import (
-    ReportDefinitionServiceCrossCampaignReachesReportCondition,
-)
-from ads_display_client.models.report_definition_service_cross_campaign_type import (
-    ReportDefinitionServiceCrossCampaignType,
-)
 from ads_display_client.models.report_definition_service_date_range import ReportDefinitionServiceDateRange
 from ads_display_client.models.report_definition_service_download_selector import (
     ReportDefinitionServiceDownloadSelector,
@@ -103,16 +70,7 @@ from ads_display_client.models.report_definition_service_frequency_range import 
 from ads_display_client.models.report_definition_service_get_report_fields import (
     ReportDefinitionServiceGetReportFields,
 )
-from ads_display_client.models.report_definition_service_include_video_interaction_flg import (
-    ReportDefinitionServiceIncludeVideoInteractionFlg,
-)
-from ads_display_client.models.report_definition_service_include_view_interaction_flg import (
-    ReportDefinitionServiceIncludeViewInteractionFlg,
-)
 from ads_display_client.models.report_definition_service_lang import ReportDefinitionServiceLang
-from ads_display_client.models.report_definition_service_model_comparison_report_condition import (
-    ReportDefinitionServiceModelComparisonReportCondition,
-)
 from ads_display_client.models.report_definition_service_operation import ReportDefinitionServiceOperation
 from ads_display_client.models.report_definition_service_reach_report_condition import (
     ReportDefinitionServiceReachReportCondition,
@@ -208,28 +166,14 @@ __all__ = [
     "LabelServiceApi",
     "LabelServiceSelector",
     "ReportDefinition",
-    "ReportDefinitionServiceAttributionModel",
     "ReportDefinitionServiceApi",
-    "ReportDefinitionServiceConversionPathFilter",
-    "ReportDefinitionServiceConversionPathFilterOperator",
-    "ReportDefinitionServiceConversionPathFilterType",
-    "ReportDefinitionServiceConversionPathReportCondition",
-    "ReportDefinitionServiceCrossCampaignBuying",
-    "ReportDefinitionServiceCrossCampaignBuyingType",
-    "ReportDefinitionServiceCrossCampaignGoal",
-    "ReportDefinitionServiceCrossCampaignId",
-    "ReportDefinitionServiceCrossCampaignReachesReportCondition",
-    "ReportDefinitionServiceCrossCampaignType",
     "ReportDefinitionServiceDateRange",
     "ReportDefinitionServiceDownloadSelector",
     "ReportDefinitionServiceFilter",
     "ReportDefinitionServiceFilterOperator",
     "ReportDefinitionServiceGetReportFields",
     "ReportDefinitionServiceFrequencyRange",
-    "ReportDefinitionServiceIncludeVideoInteractionFlg",
-    "ReportDefinitionServiceIncludeViewInteractionFlg",
     "ReportDefinitionServiceLang",
-    "ReportDefinitionServiceModelComparisonReportCondition",
     "ReportDefinitionServiceOperation",
     "ReportDefinitionServiceReportCompressType",
     "ReportDefinitionServiceReportDateRangeType",

@@ -111,10 +111,7 @@ async def test_read_display_report_schema_uses_required_request_and_expected_out
     request_model = _request_model_schema(schema)
     normalized_description = " ".join(tool.description.split())
 
-    assert (
-        "IMPORTANT: For ordinary reports, you MUST NOT specify request.reportTypeCondition.reportType; "
-        "omit request.reportTypeCondition entirely."
-    ) in normalized_description
+    assert "Omit reportTypeCondition for ordinary reports." in normalized_description
     assert list(schema["properties"]) == ["request"]
     assert schema["required"] == ["request"]
     assert "anyOf" not in json.dumps(schema)
@@ -124,80 +121,31 @@ async def test_read_display_report_schema_uses_required_request_and_expected_out
     assert request_model["properties"]["sortFields"]["maxItems"] == 5
     report_type_condition_property = request_model["properties"]["reportTypeCondition"]
     report_type_condition_description = report_type_condition_property["description"]
-    assert "Omit reportTypeCondition entirely for ordinary reports." in report_type_condition_description
-    assert "provide reportType and exactly one matching nested condition" in report_type_condition_description
-    assert "not directly under reportTypeCondition" in report_type_condition_description
-    assert "auction campaigns" in report_type_condition_description
-    assert "use crossCampaignType CAMPAIGN_ID with crossCampaignIds" in report_type_condition_description
+    assert "Set reportType to REACH and provide reachReportCondition." in report_type_condition_description
+    assert "Omit reportTypeCondition for ordinary reports." in report_type_condition_description
     report_type_condition = _resolve_schema(schema, report_type_condition_property)
     assert set(report_type_condition["properties"]) == {
         "reportType",
-        "conversionPathReportCondition",
-        "crossCampaignReachesReportCondition",
         "reachReportCondition",
-        "modelComparisonReportCondition",
     }
     report_type_description = report_type_condition["properties"]["reportType"]["description"]
     assert report_type_description.startswith("Type of special Display Ads report.")
     assert "Required when reportTypeCondition is provided." in report_type_description
-    assert "provide its matching nested condition" in report_type_description
-    assert "Do not specify this field or reportTypeCondition for an ordinary report." in report_type_description
+    assert "Use REACH with reachReportCondition." in report_type_description
+    assert "Omit reportTypeCondition for ordinary reports." in report_type_description
     assert _resolve_schema(schema, report_type_condition["properties"]["reportType"])["enum"] == [
         "AD",
-        "CONVERSION_PATH",
-        "CROSS_CAMPAIGN_REACHES",
         "AUDIENCE_LIST_TARGET",
         "PLACEMENT_TARGET",
         "LABEL",
         "REACH",
         "URL",
-        "MODEL_COMPARISON",
         "CONTENT_KEYWORD_LIST",
         "APP",
         "CAMPAIGN_BUDGET",
         "PORTFOLIO_BIDDING",
         "UNKNOWN",
     ]
-    conversion_path_condition = _resolve_schema(
-        schema, report_type_condition["properties"]["conversionPathReportCondition"]
-    )
-    assert set(conversion_path_condition["properties"]) == {
-        "lookbackWindow",
-        "includeViewInteraction",
-        "conversionPathFilters",
-    }
-    assert conversion_path_condition["properties"]["lookbackWindow"]["minimum"] == 0
-    assert conversion_path_condition["properties"]["lookbackWindow"]["maximum"] == 90
-    cross_campaign_property = report_type_condition["properties"]["crossCampaignReachesReportCondition"]
-    assert "Required when reportType is CROSS_CAMPAIGN_REACHES." in cross_campaign_property["description"]
-    assert "Set exactly one comparison mode and its corresponding list." in cross_campaign_property["description"]
-    cross_campaign_condition = _resolve_schema(schema, cross_campaign_property)
-    assert set(cross_campaign_condition["properties"]) == {
-        "crossCampaignType",
-        "crossCampaignIds",
-        "crossCampaignGoals",
-        "crossCampaignBuyingTypes",
-    }
-    cross_campaign_type_description = cross_campaign_condition["properties"]["crossCampaignType"]["description"]
-    assert "CAMPAIGN_ID requires only crossCampaignIds" in cross_campaign_type_description
-    assert "CAMPAIGN_GOAL requires only crossCampaignGoals" in cross_campaign_type_description
-    assert "CAMPAIGN_BUYING_TYPE requires only crossCampaignBuyingTypes" in cross_campaign_type_description
-    assert "To compare individual campaigns" in cross_campaign_type_description
-    assert "multiple campaigns whose buying type is AUCTION" in cross_campaign_type_description
-    assert "use CAMPAIGN_ID with crossCampaignIds and omit crossCampaignBuyingTypes" in cross_campaign_type_description
-    assert "compare the AUCTION and GUARANTEED buying-type categories themselves" in cross_campaign_type_description
-    for property_name in ("crossCampaignIds", "crossCampaignGoals", "crossCampaignBuyingTypes"):
-        comparison_values = cross_campaign_condition["properties"][property_name]
-        assert comparison_values["minItems"] == 2
-        assert comparison_values["maxItems"] == 3
-    ids_description = cross_campaign_condition["properties"]["crossCampaignIds"]["description"]
-    assert "even when the campaigns were selected using a campaign goal or buying-type filter" in ids_description
-    goals_description = cross_campaign_condition["properties"]["crossCampaignGoals"]["description"]
-    assert "If more than 3 goals are available, select any 3; never pass more than 3." in goals_description
-    buying_types_description = cross_campaign_condition["properties"]["crossCampaignBuyingTypes"]["description"]
-    assert "compare the AUCTION and GUARANTEED buying-type categories themselves" in buying_types_description
-    assert "To compare individual campaigns, including multiple AUCTION campaigns" in buying_types_description
-    assert "use crossCampaignType CAMPAIGN_ID with crossCampaignIds instead" in buying_types_description
     reach_property = report_type_condition["properties"]["reachReportCondition"]
     assert "When frequencyRange is DAILY, include DAY and CAMPAIGN_NAME in fields" in reach_property["description"]
     reach_condition = _resolve_schema(schema, reach_property)
@@ -205,18 +153,6 @@ async def test_read_display_report_schema_uses_required_request_and_expected_out
     frequency_range_description = reach_condition["properties"]["frequencyRange"]["description"]
     assert "fields must include both DAY and CAMPAIGN_NAME" in frequency_range_description
     assert "reportDateRangeType must also be GUARANTEED_CAMPAIGN_PERIOD" in frequency_range_description
-    model_comparison_condition = _resolve_schema(
-        schema, report_type_condition["properties"]["modelComparisonReportCondition"]
-    )
-    assert set(model_comparison_condition["properties"]) == {
-        "lookbackWindow",
-        "includeViewInteraction",
-        "includeVideoInteraction",
-        "baseModel",
-        "comparativeModel",
-    }
-    assert model_comparison_condition["properties"]["lookbackWindow"]["minimum"] == 0
-    assert model_comparison_condition["properties"]["lookbackWindow"]["maximum"] == 90
     assert set(tool.outputSchema["properties"]) == {
         "headers",
         "items",
@@ -358,14 +294,11 @@ async def test_get_display_report_fields_schema_uses_required_generated_enums_an
     assert _resolve_schema(schema, request_model["properties"]["lang"])["enum"] == ["JA", "EN", "UNKNOWN"]
     assert _resolve_schema(schema, request_model["properties"]["reportType"])["enum"] == [
         "AD",
-        "CONVERSION_PATH",
-        "CROSS_CAMPAIGN_REACHES",
         "AUDIENCE_LIST_TARGET",
         "PLACEMENT_TARGET",
         "LABEL",
         "REACH",
         "URL",
-        "MODEL_COMPARISON",
         "CONTENT_KEYWORD_LIST",
         "APP",
         "CAMPAIGN_BUDGET",
@@ -626,6 +559,7 @@ async def test_list_display_ad_group_targets_schema_reuses_generated_enums(field
                 "INSTREAM_AD",
                 "RESPONSIVE_THANKYOU_PAGE_AD",
                 "RESPONSIVE_THANKYOU_PAGE_LIST_AD",
+                "RESPONSIVE_CHAT_AD",
                 "UNKNOWN",
             ],
         ),

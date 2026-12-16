@@ -47,6 +47,7 @@ All `list_*` tools return one page of results at a time.
 ### Notes on using `read_display_report` and `read_search_report`
 
 When requesting a report, specify the ad type, target account, date range, metrics, and dimensions you want to analyze.
+For the Search Ads Bid Adjustments Report (`BID_MODIFIER`), omit the date range.
 You do not need to look up or specify API field names.
 The AI agent checks the fields available for the report type and selects a combination based on the field metadata returned by the API.
 
@@ -55,9 +56,8 @@ For Search Ads base account ID 123456 and account ID 789012,
 retrieve clicks, conversions, and cost by campaign for August 2026.
 ```
 
-Some Display Ads report types—such as reach, conversion path, cross-campaign reach, and attribution model comparison reports—require additional report-specific parameters.
-If the request does not provide enough information to determine those conditions, the AI agent asks for the required details.
-Date-range requirements also vary by Search Ads report type.
+For a Display Ads reach report, also specify the period over which to measure frequency (one day, one week, one month, or the full duration of a guaranteed campaign).
+The AI agent may ask you to clarify which measurement period you want.
 
 The result includes a preview of the first 50 rows.
 The full report, including rows omitted from the preview, is saved as a UTF-8 CSV file under

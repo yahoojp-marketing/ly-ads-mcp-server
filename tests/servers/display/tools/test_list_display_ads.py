@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from ads_display_client.models.ad_group_ad import AdGroupAd
 from fakes import FakeApiResponse, FakeHandlers, FakeRval
 from fastmcp.exceptions import ToolError
 from pydantic import ValidationError
@@ -43,7 +44,7 @@ async def test_list_display_ads_maps_request_to_selector(monkeypatch, patch_to_t
                 rval=FakeRval(
                     values=[
                         FakeAdValue(
-                            ad_group_ad=FakeAd(
+                            ad_group_ad=AdGroupAd.from_dict(
                                 {
                                     "accountId": 456,
                                     "campaignId": 789,
@@ -51,9 +52,9 @@ async def test_list_display_ads_maps_request_to_selector(monkeypatch, patch_to_t
                                     "adId": 654,
                                     "adName": "Ad A",
                                     "ad": {
-                                        "adType": "RESPONSIVE_AD",
+                                        "adType": "RESPONSIVE_CHAT_AD",
                                         "mainMediaFormat": "IMAGE",
-                                        "responsiveAd": {"headline": "Headline"},
+                                        "responsiveChatAd": {"headline": "Headline", "scenarioId": 42},
                                     },
                                 }
                             )
@@ -76,7 +77,7 @@ async def test_list_display_ads_maps_request_to_selector(monkeypatch, patch_to_t
             contains_label=True,
             label_ids=[12],
             media_ids=[13],
-            ad_types=[AdGroupAdServiceAdType.RESPONSIVE_AD],
+            ad_types=[AdGroupAdServiceAdType.RESPONSIVE_CHAT_AD],
             main_media_formats=[AdGroupAdServiceMainMediaFormat.IMAGE],
             user_statuses=[AdGroupAdServiceUserStatus.ACTIVE],
             created_date_range=DisplayAdDateRange(start_date="20260801"),
@@ -94,7 +95,7 @@ async def test_list_display_ads_maps_request_to_selector(monkeypatch, patch_to_t
     assert selector.contains_label is True
     assert selector.label_ids == [12]
     assert selector.media_ids == [13]
-    assert [ad_type.value for ad_type in selector.ad_types] == ["RESPONSIVE_AD"]
+    assert [ad_type.value for ad_type in selector.ad_types] == ["RESPONSIVE_CHAT_AD"]
     assert [media_format.value for media_format in selector.main_media_formats] == ["IMAGE"]
     assert [status.value for status in selector.user_statuses] == ["ACTIVE"]
     assert selector.created_date_range.start_date == "20260801"
@@ -106,11 +107,11 @@ async def test_list_display_ads_maps_request_to_selector(monkeypatch, patch_to_t
     assert result.items[0].campaign_id == 789
     assert result.items[0].ad_group_id == 987
     assert result.items[0].ad_id == 654
-    assert result.items[0].ad == {
-        "adType": "RESPONSIVE_AD",
-        "mainMediaFormat": "IMAGE",
-        "responsiveAd": {"headline": "Headline"},
-    }
+    ad = result.items[0].ad
+    assert ad["adType"] == "RESPONSIVE_CHAT_AD"
+    assert ad["mainMediaFormat"] == "IMAGE"
+    assert ad["responsiveChatAd"]["headline"] == "Headline"
+    assert ad["responsiveChatAd"]["scenarioId"] == 42
 
 
 async def test_list_display_ads_uses_fixed_page_size_across_pages(monkeypatch, patch_to_thread):
