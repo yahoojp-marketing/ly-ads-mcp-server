@@ -146,6 +146,14 @@ async def oauth_http_client(monkeypatch, settings, tmp_path):
         yield client
 
 
+async def test_oauth_metadata_advertises_dcr_without_cimd(oauth_http_client):
+    response = await oauth_http_client.get("/.well-known/oauth-authorization-server")
+
+    assert response.status_code == 200
+    assert response.json()["registration_endpoint"].endswith("/register")
+    assert not response.json().get("client_id_metadata_document_supported")
+
+
 async def test_dynamic_client_registration_rejects_external_redirect_uri(oauth_http_client):
     response = await oauth_http_client.post(
         "/register",

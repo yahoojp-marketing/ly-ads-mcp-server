@@ -99,6 +99,7 @@ def create_server() -> FastMCP:
         ],
         valid_scopes=[settings.scope],
         token_endpoint_auth_method="client_secret_post",
+        enable_cimd=False,  # Keep MCP client registration local.
         fastmcp_access_token_expiry_seconds=3600,
     )
     mcp = FastMCP(

@@ -534,37 +534,16 @@ def test_read_display_report_request_requires_custom_date_range():
         )
 
 
-@pytest.mark.parametrize(
-    ("field_name", "values"),
-    [
-        ("crossCampaignIds", [{"campaignId": 1}]),
-        ("crossCampaignIds", [{"campaignId": value} for value in range(1, 5)]),
-        ("crossCampaignGoals", [{"campaignGoal": "CONVERSION"}]),
-        ("crossCampaignGoals", [{"campaignGoal": str(value)} for value in range(1, 5)]),
-        ("crossCampaignBuyingTypes", [{"campaignBuyingType": "AUCTION"}]),
-        (
-            "crossCampaignBuyingTypes",
-            [
-                {"campaignBuyingType": "AUCTION"},
-                {"campaignBuyingType": "GUARANTEED"},
-                {"campaignBuyingType": "AUCTION"},
-                {"campaignBuyingType": "GUARANTEED"},
-            ],
-        ),
-    ],
-)
-def test_read_display_report_rejects_cross_campaign_comparison_outside_two_to_three_items(field_name, values):
-    with pytest.raises(ValidationError):
+@pytest.mark.parametrize("report_type", ["CONVERSION_PATH", "CROSS_CAMPAIGN_REACHES", "MODEL_COMPARISON"])
+def test_read_report_removed_types(report_type):
+    with pytest.raises(ValidationError, match="reportType"):
         ReadDisplayReportRequest.model_validate(
             {
                 "baseAccountId": 1,
                 "accountId": 2,
                 "fields": ["ACCOUNT_ID"],
                 "reportDateRangeType": "TODAY",
-                "reportTypeCondition": {
-                    "reportType": "CROSS_CAMPAIGN_REACHES",
-                    "crossCampaignReachesReportCondition": {field_name: values},
-                },
+                "reportTypeCondition": {"reportType": report_type},
             }
         )
 
@@ -616,7 +595,7 @@ def test_build_operation_maps_custom_date_filters_and_sort_fields():
     assert definition.report_name == "MCP report"
 
 
-def test_build_operation_maps_all_display_report_type_conditions():
+def test_build_operation_maps_reach_condition():
     request = ReadDisplayReportRequest.model_validate(
         {
             "baseAccountId": 1,
@@ -624,69 +603,13 @@ def test_build_operation_maps_all_display_report_type_conditions():
             "fields": ["ACCOUNT_ID"],
             "reportDateRangeType": "LAST_7_DAYS",
             "reportTypeCondition": {
-                "reportType": "MODEL_COMPARISON",
-                "conversionPathReportCondition": {
-                    "lookbackWindow": 30,
-                    "includeViewInteraction": "TRUE",
-                    "conversionPathFilters": [
-                        {
-                            "conversionPathFilterType": "CAMPAIGN_ID",
-                            "conversionPathFilterOperator": "EQUALS",
-                            "values": ["100", "200"],
-                        }
-                    ],
-                },
-                "crossCampaignReachesReportCondition": {
-                    "crossCampaignType": "CAMPAIGN_ID",
-                    "crossCampaignIds": [{"campaignId": 100}, {"campaignId": 200}],
-                    "crossCampaignGoals": [
-                        {"campaignGoal": "WEBSITE_TRAFFIC"},
-                        {"campaignGoal": "APP_PROMOTION"},
-                    ],
-                    "crossCampaignBuyingTypes": [
-                        {"campaignBuyingType": "AUCTION"},
-                        {"campaignBuyingType": "GUARANTEED"},
-                    ],
-                },
+                "reportType": "REACH",
                 "reachReportCondition": {"frequencyRange": "WEEKLY"},
-                "modelComparisonReportCondition": {
-                    "lookbackWindow": 60,
-                    "includeViewInteraction": "TRUE",
-                    "includeVideoInteraction": "FALSE",
-                    "baseModel": "LAST",
-                    "comparativeModel": "LINEAR",
-                },
             },
         }
     )
 
     condition = tool._build_operation(request).operand[0].report_type_condition
 
-    assert condition.report_type.value == "MODEL_COMPARISON"
-    conversion_path = condition.conversion_path_report_condition
-    assert conversion_path.lookback_window == 30
-    assert conversion_path.include_view_interaction.value == "TRUE"
-    conversion_filter = conversion_path.conversion_path_filters[0]
-    assert conversion_filter.conversion_path_filter_type.value == "CAMPAIGN_ID"
-    assert conversion_filter.conversion_path_filter_operator.value == "EQUALS"
-    assert conversion_filter.values == ["100", "200"]
-
-    cross_campaign = condition.cross_campaign_reaches_report_condition
-    assert cross_campaign.cross_campaign_type.value == "CAMPAIGN_ID"
-    assert [item.campaign_id for item in cross_campaign.cross_campaign_ids] == [100, 200]
-    assert [item.campaign_goal for item in cross_campaign.cross_campaign_goals] == [
-        "WEBSITE_TRAFFIC",
-        "APP_PROMOTION",
-    ]
-    assert [item.campaign_buying_type.value for item in cross_campaign.cross_campaign_buying_types] == [
-        "AUCTION",
-        "GUARANTEED",
-    ]
-
+    assert condition.report_type.value == "REACH"
     assert condition.reach_report_condition.frequency_range.value == "WEEKLY"
-    model_comparison = condition.model_comparison_report_condition
-    assert model_comparison.lookback_window == 60
-    assert model_comparison.include_view_interaction.value == "TRUE"
-    assert model_comparison.include_video_interaction.value == "FALSE"
-    assert model_comparison.base_model.value == "LAST"
-    assert model_comparison.comparative_model.value == "LINEAR"

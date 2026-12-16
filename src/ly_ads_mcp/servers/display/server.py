@@ -135,13 +135,9 @@ async def read_display_report(
     indicates that the CSV contains records beyond the 50-record preview; do not call this tool again to retrieve
     them—read file.path.
     Requires baseAccountId and accountId. Use get_display_report_fields first to discover valid fieldName values and
-    invalid combinations. IMPORTANT: For ordinary reports, you MUST NOT specify
-    request.reportTypeCondition.reportType; omit request.reportTypeCondition entirely. reportTypeCondition is only for
-    REACH, CONVERSION_PATH, CROSS_CAMPAIGN_REACHES, and MODEL_COMPARISON reports. For those special reports, supply the
-    condition matching reportType. To compare multiple campaigns that share one buying type, such as auction
-    campaigns, retrieve 2 to 3 matching campaign IDs and use crossCampaignType CAMPAIGN_ID; CAMPAIGN_BUYING_TYPE is
-    only for comparing the AUCTION and GUARANTEED buying-type categories. Do not use UNKNOWN in any enum parameter;
-    it is reserved for API responses.
+    invalid combinations. For a reach report, set request.reportTypeCondition.reportType to REACH and provide
+    reachReportCondition. Omit reportTypeCondition for ordinary reports. Do not use UNKNOWN in any enum
+    parameter; it is reserved for API responses.
     """
     return await read_display_report_tool.read_display_report(
         _get_handlers(),

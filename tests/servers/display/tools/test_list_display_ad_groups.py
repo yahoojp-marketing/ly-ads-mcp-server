@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from ads_display_client.models.ad_group import AdGroup
 from fakes import FakeApiResponse, FakeHandlers, FakeRval
 from fastmcp.exceptions import ToolError
 from pydantic import ValidationError
@@ -42,13 +43,14 @@ async def test_list_display_ad_groups_maps_request_to_selector(monkeypatch, patc
                 rval=FakeRval(
                     values=[
                         FakeAdGroupValue(
-                            ad_group=FakeAdGroup(
+                            ad_group=AdGroup.from_dict(
                                 {
                                     "accountId": 456,
                                     "campaignId": 789,
                                     "adGroupId": 987,
                                     "adGroupName": "Ad Group A",
                                     "device": ["SMARTPHONE"],
+                                    "excludeLineOaBlockAudienceListId": 42,
                                 }
                             )
                         )
@@ -95,6 +97,7 @@ async def test_list_display_ad_groups_maps_request_to_selector(monkeypatch, patc
     assert result.items[0].campaign_id == 789
     assert result.items[0].ad_group_id == 987
     assert result.items[0].device == ["SMARTPHONE"]
+    assert result.items[0].exclude_line_oa_block_audience_list_id == 42
 
 
 async def test_list_display_ad_groups_uses_fixed_page_size_across_pages(monkeypatch, patch_to_thread):

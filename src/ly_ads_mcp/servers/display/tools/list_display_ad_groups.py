@@ -152,6 +152,10 @@ class DisplayAdGroupItem(McpOutputModel):
     device_os: list[str] | None = Field(default=None, description="Target device operating systems.")
     device_os_version: str | None = Field(default=None, description="Target device operating system version.")
     feed_set_id: int | None = Field(default=None, description="Feed set ID associated with the ad group.")
+    exclude_line_oa_block_audience_list_id: int | None = Field(
+        default=None,
+        description="Excluded audience list ID for friends who blocked the LINE Official Account.",
+    )
     exclude_line_oa_friend_audience_list_id: int | None = Field(
         default=None,
         description="Excluded LINE Official Account friend audience list ID.",
